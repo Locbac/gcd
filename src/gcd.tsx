@@ -1,9 +1,15 @@
-import { Form, ActionPanel, Action, showToast, Toast } from "@raycast/api";
+import { Form, ActionPanel, Action, showToast, Toast, LaunchProps } from "@raycast/api";
+import { useState, useEffect } from "react";
 
 type Values = {
   inputA: string;
   inputB: string;
 };
+
+interface Arguments {
+  firstNumber: string;
+  secondNumber: string;
+}
 
 // Function to calculate GCD using Euclidean algorithm
 function calculateGCD(a: number, b: number): number {
@@ -21,7 +27,23 @@ function calculateGCD(a: number, b: number): number {
   return a;
 }
 
-export default function Command() {
+export default function Command(props: LaunchProps<{ arguments: Arguments }>) {
+  const [result, setResult] = useState<string>("");
+  const { firstNumber = "", secondNumber = "" } = props.arguments;
+
+  // Calculate GCD when arguments are provided
+  useEffect(() => {
+    if (firstNumber && secondNumber) {
+      const numA = parseInt(firstNumber);
+      const numB = parseInt(secondNumber);
+      
+      if (!isNaN(numA) && !isNaN(numB) && !(numA === 0 && numB === 0)) {
+        const gcd = calculateGCD(numA, numB);
+        setResult(`GCD of ${numA} and ${numB} is ${gcd}`);
+      }
+    }
+  }, [firstNumber, secondNumber]);
+
   function handleSubmit(values: Values) {
     const numA = parseInt(values.inputA);
     const numB = parseInt(values.inputB);
@@ -33,6 +55,7 @@ export default function Command() {
         title: "Invalid Input",
         message: "Please enter valid integers",
       });
+      setResult("");
       return;
     }
     
@@ -42,11 +65,13 @@ export default function Command() {
         title: "Invalid Input",
         message: "Both numbers cannot be zero",
       });
+      setResult("");
       return;
     }
     
     // Calculate GCD
     const gcd = calculateGCD(numA, numB);
+    setResult(`GCD of ${numA} and ${numB} is ${gcd}`);
     
     showToast({
       style: Toast.Style.Success,
@@ -64,8 +89,24 @@ export default function Command() {
       }
     >
       <Form.Description text="Enter two numbers to find their Greatest Common Divisor (GCD)" />
-      <Form.TextField id="inputA" title="First Number" placeholder="Enter an integer" />
-      <Form.TextField id="inputB" title="Second Number" placeholder="Enter an integer" />
+      <Form.TextField 
+        id="inputA" 
+        title="First Number" 
+        placeholder="Enter an integer" 
+        defaultValue={firstNumber}
+      />
+      <Form.TextField 
+        id="inputB" 
+        title="Second Number" 
+        placeholder="Enter an integer" 
+        defaultValue={secondNumber}
+      />
+      {result && (
+        <>
+          <Form.Separator />
+          <Form.Description text={result} />
+        </>
+      )}
     </Form>
   );
 }

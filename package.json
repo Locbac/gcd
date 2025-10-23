@@ -15,7 +15,21 @@
       "name": "gcd",
       "title": "gcd",
       "description": "Finds the gcd of two integers",
-      "mode": "view"
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "firstNumber",
+          "placeholder": "First Number",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "secondNumber",
+          "placeholder": "Second Number",
+          "type": "text",
+          "required": false
+        }
+      ]
     }
   ],
   "dependencies": {
